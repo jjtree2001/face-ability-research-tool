@@ -52,7 +52,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px #317f7d20
 <header class="top"><div class="wrap"><div class="wordmark">FACE<span>ABILITY</span> <span style="font-size:12px;font-weight:500;color:#8899a3">/ research</span></div><div class="meta">Model 31H · Online research prototype</div></div></header>
 <main class="wrap">
   <section class="hero"><div class="eyebrow">Individual ability estimation</div><h1>Beyond test-score cutoffs.</h1>
-  <p>A Bayesian research tool combining four established face-processing measures into an estimate of an individual's underlying ability. Explore the full credible interval and the posterior probability of falling below a selected ability threshold.</p>
+  <p>A Bayesian research tool combining four established face-processing measures into an estimate of an individual's underlying ability. Explore the individual credible interval and the probability of belonging to the population’s lowest 2.5%, accounting for uncertainty in the population threshold.</p>
   <div class="warning"><strong>Research prototype.</strong> <span id="age-statement">Loading the browser-based Bayesian engine…</span> Not validated for clinical diagnosis or independent participant assessment. Scores are processed in your browser.</div>
   <p class="hero-jump"><a href="#four-tests">About the four tests and conventional −2 SD cutoffs</a></p></section>
   <section class="layout">
@@ -72,8 +72,8 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px #317f7d20
         <div class="field"><label for="ffmt_familiar">FFMT-A · faces familiar</label><input id="ffmt_familiar" type="number" step="1" min="1" max="40" value="35" required><span class="hint">Includes both correctly and incorrectly identified known faces</span></div>
         <div class="field wide"><label for="cfpt">CFPT · accuracy score (out of 48)</label><input id="cfpt" type="number" step="any" min="4.666666" max="48" value="36" required><span class="hint">8 upright trials; enter the reconstructed 0–48 scale, on increments of ⅔ (e.g., 34.667, 36, 37.333).</span></div>
         </div>
-        <div class="sectionlabel">Ability threshold</div>
-        <div class="fields"><div class="field"><label for="threshold">Fixed latent-ability cutoff</label><input id="threshold" type="number" step="0.1" min="-8.9" max="4.9" value="-1.7" required><span class="hint">Example: −1.7 ability units</span></div>
+        <div class="sectionlabel">Secondary fixed-threshold comparison &amp; precision</div>
+        <div class="fields"><div class="field"><label for="threshold">Fixed latent cutoff (secondary)</label><input id="threshold" type="number" step="0.1" min="-8.9" max="4.9" value="-1.7" required><span class="hint">Secondary analysis only; the population 2.5% cutoff is estimated automatically.</span></div>
         <div class="field"><label for="mode">Posterior precision</label><select id="mode"><option value="quick">Fast · 800 draws</option><option value="full">Full · 6,000 draws</option></select><span class="hint">Both integrate score uncertainty</span></div></div>
         <div class="actions"><button class="button primary" type="submit" id="calc">Estimate ability</button><button class="button" type="button" id="example">Reset example</button></div>
         <div id="busy" role="status">Computing posterior distribution using the fitted four-test model…</div><div id="error" role="alert"></div>
@@ -86,12 +86,13 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px #317f7d20
         <div class="result-head"><h2>Individual assessment</h2><div class="status" id="status">Awaiting scores</div></div>
         <div class="placeholder" id="placeholder"><div class="orb">⌁</div><strong>Your results appear here</strong><span>Enter a participant's four test scores and select “Estimate ability” to calculate a posterior distribution from our fitted model.</span></div>
         <div id="results" style="display:none">
-         <div class="metric-grid"><div class="metric"><div class="name">Posterior median ability</div><div class="value" id="median">–</div><div class="detail">Latent residual-SD units</div></div>
-         <div class="metric important"><div class="name" id="prob-label">Probability at or below −1.7</div><div class="value" id="pbelow">–</div><div class="detail">Posterior probability, not a p-value</div></div>
+         <div class="metric-grid"><div class="metric important"><div class="name">Probability of lowest 2.5% ability</div><div class="value" id="ptail">–</div><div class="detail">Population percentile and individual ability both uncertain</div></div>
+         <div class="metric"><div class="name">Posterior median ability</div><div class="value" id="median">–</div><div class="detail">Latent residual-SD units</div></div>
          <div class="metric"><div class="name">95% credible interval</div><div class="value" style="font-size:21px" id="ci">–</div><div class="detail">Uncertainty in individual ability</div></div>
          <div class="metric"><div class="name">Posterior mean</div><div class="value" id="mean">–</div><div class="detail">All available test evidence combined</div></div></div>
+         <div class="info" style="margin:0 0 18px"><strong id="classification">—</strong><div id="cutoff-display" style="margin-top:6px"></div><div id="fixed-display" style="margin-top:6px"></div></div>
          <div class="plot-wrap"><div class="plot-title">Posterior distribution of latent ability</div><svg id="posteriorplot" role="img" aria-label="Posterior density for individual latent ability" viewBox="0 0 600 240" width="100%"></svg>
-         <p class="legend"><span class="swatch"></span> Posterior density <span class="swatch low"></span> Area at or below threshold</p></div>
+         <p class="legend"><span class="swatch"></span> Posterior density <span class="swatch low"></span> Shaded below <em>median</em> population cutoff for illustration; headline probability integrates cutoff uncertainty.</p></div>
          <div class="interpret" id="interpretation"></div>
          <div class="report-actions"><button class="button" id="savecsv" type="button">Download summary CSV</button><button class="button" id="savejson" type="button">Download posterior JSON</button></div>
          <p class="muted" style="margin-top:15px" id="model-info"></p>
@@ -138,15 +139,15 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px #317f7d20
       </table></div>
       <p style="font-size:11.5px;margin-top:2px">Cutoffs were calculated from the unrounded sample means and SDs; displayed values are rounded for readability.</p>
       <p class="context-note"><strong>Why move beyond cutoffs?</strong> Scores just above and below a boundary can be very similar, tests are correlated, and an FFMT percentage based on only a few familiar faces is less informative than the same percentage based on many. A −2 SD score also need not mark exactly the lowest 2.5% on a skewed test.</p>
-      <p><strong>What this website does instead:</strong> it combines all four observed scores, along with age and recorded gender, to estimate a posterior distribution for general face-processing ability. The probability shown above concerns a <em>selected cutoff on the latent ability scale</em> (such as −1.7), <strong>not</strong> the −2 SD cutoff on an individual observed test. Choosing a defensible population impairment boundary remains a separate research decision.</p>
+      <p><strong>What this website does instead:</strong> it combines all four observed scores, along with age and recorded gender, to estimate a posterior distribution for general face-processing ability. Its primary result is the probability of falling below the <strong>uncertain bottom-2.5% cutoff of the pooled population ability distribution</strong>, not a −2 SD cutoff on a single observed test. An optional fixed latent-ability cutoff (such as −1.7) is reported separately.</p>
     </article>
   </section>
   <section class="below"><div class="more-grid">
     <article class="more"><h3>How to interpret the result</h3>
     <p>The model treats the four observed test scores as imperfect indicators of a common latent ability. It accounts for their measurement characteristics, two pair-specific covariance components, the participant’s age and recorded gender, and uncertainty in the fitted model.</p>
-    <p><strong>A fixed threshold of −1.7 is illustrative:</strong> it is not automatically equivalent to the lowest 2.5% of the population. Defining an overall-population or age-normed impairment threshold requires additional population calibration.</p></article>
+    <p>The primary population cutoff is estimated separately for each fitted posterior draw, pooling ages and genders according to the <strong>2,076-person modelling sample</strong>. Its median is approximately −2.60 latent units (95% interval approximately −2.75 to −2.44). This is <strong>not a nationally representative norm or an age-specific percentile</strong>. A fixed threshold of −1.7 remains an optional comparison and is not equivalent to the population’s lowest 2.5%.</p></article>
     <article class="more"><h3>Scope and limitations</h3><ul>
-      <li>Fitted on 2,076 participants with complete demographic records; current export includes 6,000 posterior draws.</li>
+      <li>Fitted on 2,076 participants with complete demographic records; 6,000 joint parameter draws are matched to 6,000 posterior population-cutoff draws. These pairs must remain aligned.</li>
       <li id="scope-line">Only ages 25–35 can currently be assessed without extrapolation. The full fitted age–gender model covers a broader range, but its age-basis parameter draws must be exported first.</li>
       <li>Gender categories reproduce the original dataset coding; they are not a statement about gender identity or causality.</li>
       <li>Assessment of new participants requires external validation, including measurement invariance and calibration checks. This is not a clinical DP diagnosis.</li>
@@ -204,7 +205,7 @@ calcWorker.postMessage({type:'init'});
 const inputVals=()=>({age:Number(el('age').value),gender:el('gender').value,cfmq:Number(el('cfmq').value),cfmt:Number(el('cfmt').value),ffmt_correct:Number(el('ffmt_correct').value),ffmt_familiar:Number(el('ffmt_familiar').value),cfpt_accuracy:Number(el('cfpt').value),threshold:Number(el('threshold').value),mode:el('mode').value});
 const fmt=n=>Number(n).toFixed(2);
 function drawPlot(data){
- const svg=el('posteriorplot'),xs=data.density.theta,ys=data.density.value,cut=data.input.threshold,lo=data.estimate.ci_lower,hi=data.estimate.ci_upper,med=data.estimate.median;
+ const svg=el('posteriorplot'),xs=data.density.theta,ys=data.density.value,cut=data.estimate.population_cutoff_median,lo=data.estimate.ci_lower,hi=data.estimate.ci_upper,med=data.estimate.median;
  const W=600,H=240,L=34,R=15,T=14,B=35,xmin=Math.max(-9,Math.min(-5,lo-.5,cut-.5)),xmax=Math.min(5,Math.max(3.1,hi+.5,cut+.5)),ymax=Math.max(...ys)*1.18;
  const xp=x=>L+(x-xmin)/(xmax-xmin)*(W-L-R),yp=y=>H-B-y/ymax*(H-T-B);
  const points=xs.map((v,i)=>[v,ys[i]]).filter(p=>p[0]>=xmin&&p[0]<=xmax);
@@ -221,16 +222,19 @@ function drawPlot(data){
  svg.innerHTML=`<rect x="${xp(lo)}" y="${T}" width="${Math.max(0,xp(hi)-xp(lo))}" height="${H-T-B}" fill="#508b8b" opacity=".09" />`+
  ticks.map(t=>`<line x1="${xp(t)}" y1="${T}" x2="${xp(t)}" y2="${yp(0)}" stroke="#e7eef0" stroke-width="1"/><text x="${xp(t)}" y="${H-15}" text-anchor="middle" font-size="12" fill="#627483">${t}</text>`).join('')+
  `<path d="${poly}" fill="#96c0bd" opacity=".36"/><path d="${shaded}" fill="#dfa45e" opacity=".6"/><path d="${curve}" fill="none" stroke="#317f7d" stroke-width="2.6" stroke-linejoin="round" />`+
- `<line x1="${xp(cut)}" y1="${T}" x2="${xp(cut)}" y2="${yp(0)}" stroke="#b98135" stroke-width="2" stroke-dasharray="5,5"/><text x="${Math.min(W-56,Math.max(60,xp(cut))) }" y="${T+12}" text-anchor="middle" font-size="11" fill="#976f34">Threshold ${fmt(cut)}</text>`+
+ `<line x1="${xp(cut)}" y1="${T}" x2="${xp(cut)}" y2="${yp(0)}" stroke="#b98135" stroke-width="2" stroke-dasharray="5,5"/><text x="${Math.min(W-56,Math.max(60,xp(cut))) }" y="${T+12}" text-anchor="middle" font-size="11" fill="#976f34">Population cutoff ${fmt(cut)}</text>`+
  `<line x1="${xp(med)}" y1="${T+15}" x2="${xp(med)}" y2="${yp(0)}" stroke="#235762" opacity=".65" stroke-width="1.6" stroke-dasharray="2,4"/><line x1="${L}" x2="${W-R}" y1="${yp(0)}" y2="${yp(0)}" stroke="#aebec7"/>`;
 }
 function show(data){last=data;el('placeholder').style.display='none';el('results').style.display='block';el('status').textContent='Calculated · '+data.draws_used.toLocaleString()+' draws';
  const e=data.estimate,thr=data.input.threshold;
  el('median').textContent=fmt(e.median);el('mean').textContent=fmt(e.mean);el('ci').textContent=`${fmt(e.ci_lower)} to ${fmt(e.ci_upper)}`;
- el('pbelow').textContent=(100*e.probability_at_or_below_threshold).toFixed(1)+'%';el('prob-label').textContent=`Probability at or below ${fmt(thr)}`;
- const p=e.probability_at_or_below_threshold;
- let summary=(p>=.90)?'The posterior places at least 90% of the probability at or below the selected threshold.':((p<=.10)?'The posterior places relatively little probability at or below the selected threshold.':'The posterior retains meaningful uncertainty about whether ability is below the threshold.');
- el('interpretation').innerHTML=`<strong>Interpretation.</strong> ${summary} The probability refers to a <em>fixed threshold on this model’s latent scale</em>; it is not a clinical diagnosis or an automatically age-normed percentile.`;
+ el('ptail').textContent=(100*e.probability_bottom_2_5).toFixed(1)+'%';
+ el('cutoff-display').textContent=`Pooled population 2.5th-percentile cutoff: median ${fmt(e.population_cutoff_median)} (95% credible interval ${fmt(e.population_cutoff_ci_lower)} to ${fmt(e.population_cutoff_ci_upper)}).`;
+ el('fixed-display').textContent=`Optional fixed cutoff ${fmt(thr)}: ${(100*e.probability_at_or_below_threshold).toFixed(1)}% probability of ability at or below this value.`;
+ const p=e.probability_bottom_2_5;
+ el('classification').textContent=p>=.90?'Meets the ≥90% research probability criterion for bottom-2.5% ability.':'Does not meet the ≥90% research probability criterion for bottom-2.5% ability.';
+ let summary=(p>=.90)?'At least 90% of the individual’s posterior probability lies below the uncertain pooled population 2.5th percentile.':((p<=.10)?'The posterior assigns little probability to membership of the pooled population’s lowest 2.5%.':'There is uncertainty about whether the individual belongs to the pooled population’s lowest 2.5%.');
+ el('interpretation').innerHTML=`<strong>Interpretation.</strong> ${summary} The population reference uses the age/gender composition of our 2,076-person sample, not age-specific or nationally representative norms. This probability is not a clinical diagnosis.`;
  el('model-info').textContent=`Fitted N=2,076 · ${data.draws_used.toLocaleString()} joint posterior draws · two pair-effects integrated · age ${data.input.age}, ${data.input.gender}.`;
  drawPlot(data);
 }

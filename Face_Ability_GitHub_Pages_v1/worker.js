@@ -14,24 +14,26 @@ async function initialize(){
   emit('progress',{message:'Loading scientific libraries (NumPy, pandas and SciPy)…'});
   await pyodide.loadPackage(['numpy','pandas','scipy']);
   emit('progress',{message:'Loading the fitted model and posterior draws…'});
-  const full=await fetch(resource('./data/part2_posterior_all_ages.csv'));
-  const useFull=full.ok;
-  const modelResponse=await fetch(resource('./app/model.py'));
+  const [full,cutoffResponse,modelResponse]=await Promise.all([
+    fetch(resource('./data/part2_posterior_all_ages.csv')),
+    fetch(resource('./data/part3_bottom_2_5_cutoff_draws.csv')),
+    fetch(resource('./app/model.py'))
+  ]);
+  if(!full.ok)throw Error('The full-age 6–100 posterior export is missing.');
+  if(!cutoffResponse.ok)throw Error('The posterior population-cutoff file is missing.');
   if(!modelResponse.ok)throw Error('Unable to load the model code.');
-  const csvResponse=useFull ? full : await fetch(resource('./data/part2_posterior_6000.csv'));
-  if(!csvResponse.ok)throw Error('Unable to load posterior draws.');
-  const [pySource,csvData]=await Promise.all([modelResponse.text(),csvResponse.arrayBuffer()]);
+  const [pySource,csvData,cutoffData]=await Promise.all([modelResponse.text(),full.arrayBuffer(),cutoffResponse.arrayBuffer()]);
   pyodide.FS.mkdirTree('/home/pyodide/app');
   pyodide.FS.mkdirTree('/home/pyodide/data');
   pyodide.FS.writeFile('/home/pyodide/app/__init__.py','');
   pyodide.FS.writeFile('/home/pyodide/app/model.py',pySource);
-  const csvPath=useFull?'/home/pyodide/data/part2_posterior_all_ages.csv':'/home/pyodide/data/part2_posterior_6000.csv';
-  pyodide.FS.writeFile(csvPath,new Uint8Array(csvData));
+  pyodide.FS.writeFile('/home/pyodide/data/part2_posterior_all_ages.csv',new Uint8Array(csvData));
+  pyodide.FS.writeFile('/home/pyodide/data/part3_bottom_2_5_cutoff_draws.csv',new Uint8Array(cutoffData));
   await pyodide.runPythonAsync(`import sys, json
 sys.path.insert(0, '/home/pyodide')
 from app import model`);
   const state=pyodide.runPython(`json.dumps({'draws':len(model.DRAWS),'age_scope':model.AGE_SCOPE,'min_age':min(model.SUPPORTED_AGES),'max_age':max(model.SUPPORTED_AGES)})`);
-  emit('ready',{...JSON.parse(state),full_age_ready:useFull});
+  emit('ready',{...JSON.parse(state),full_age_ready:true,pooled_percentile_ready:true});
 }
 
 self.onmessage=async ({data})=>{

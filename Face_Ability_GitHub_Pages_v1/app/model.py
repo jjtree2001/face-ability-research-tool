@@ -19,8 +19,20 @@ from numpy.polynomial.hermite import hermgauss
 
 ROOT = Path(__file__).resolve().parent.parent
 FULL_AGE_PATH = ROOT / 'data' / 'part2_posterior_all_ages.csv'
-DATA_PATH = FULL_AGE_PATH if FULL_AGE_PATH.exists() else ROOT / 'data' / 'part2_posterior_6000.csv'
-DRAWS = pd.read_csv(DATA_PATH)
+CUTOFF_PATH = ROOT / 'data' / 'part3_bottom_2_5_cutoff_draws.csv'
+if not FULL_AGE_PATH.exists():
+    raise ValueError('Population-tail probabilities require the full-age (6–100) posterior export.')
+DRAWS = pd.read_csv(FULL_AGE_PATH)
+if not CUTOFF_PATH.exists():
+    raise ValueError('The aligned posterior population-cutoff draws are missing.')
+_cdf = pd.read_csv(CUTOFF_PATH)
+if list(_cdf.columns) != ['part3_bottom_2_5_percentile_cutoff_draw']:
+    raise ValueError('Unexpected population-cutoff file structure.')
+CUTOFF_DRAWS = _cdf.iloc[:, 0].to_numpy(dtype=float)
+if len(CUTOFF_DRAWS) != len(DRAWS) or len(DRAWS) != 6000 or not np.all(np.isfinite(CUTOFF_DRAWS)) or not np.all((-6 < CUTOFF_DRAWS) & (CUTOFF_DRAWS < 0)):
+    raise ValueError('Population-cutoff draws must align one-to-one with the 6,000 full-age posterior draws.')
+# Rows are aligned in their original Stan posterior-draw order. Never shuffle either CSV.
+
 SUPPORTED_AGES = sorted({int(c.rsplit('_',1)[1]) for c in DRAWS.columns
                          if c.startswith('female_age_')
                          and 'male_age_'+c.rsplit('_',1)[1] in DRAWS.columns})
@@ -133,10 +145,14 @@ def estimate(age,gender,cfmq,cfmt,ffmt_correct,ffmt_familiar,cfpt_accuracy, thre
         raise ValueError('CFPT must be a valid accuracy-grid score: units of 2/3, within the fitted 7–72 transformed-unit support.')
     if not isinstance(threshold,(int,float)) or not np.isfinite(threshold) or not -8.9<=threshold<=4.9:
         raise ValueError('Threshold must be between −8.9 and 4.9.')
-    npar = len(_draw_indices(mode))
-    log_grid = np.full(len(GRID),-np.inf)
-    mu_col = f'{gender.lower()}_age_{age}'
     idx = _draw_indices(mode)
+    npar = len(idx)
+    cutoffs = CUTOFF_DRAWS[idx]
+    log_grid = np.full(len(GRID),-np.inf)
+    log_evidence_total = -np.inf
+    log_tail_evidence_total = -np.inf
+    mu_col = f'{gender.lower()}_age_{age}'
+
     for offset in range(0,len(idx),100):
         sub=DRAWS.iloc[idx[offset:offset+100]]
         cols={name: sub[name].to_numpy(dtype=float) for name in sub.columns}
@@ -144,12 +160,27 @@ def estimate(age,gender,cfmq,cfmt,ffmt_correct,ffmt_familiar,cfpt_accuracy, thre
         mu=cols[mu_col][:,None]
         prior=_log_skew_prior(x,mu,cols['skew_alpha'][:,None])
         lp=prior+_pair_log_likelihood(x,cols,cfmq,cfmt,ffmt_correct,ffmt_familiar,units)
+        # Keep each posterior parameter draw paired with ITS OWN bottom-2.5% cutoff.
+        # The new person's likelihood reweights those draws automatically.
+        per_draw_log_evidence=logsumexp(lp,axis=1)
+        conditional_mass=np.exp(lp-per_draw_log_evidence[:,None])
+        per_draw_cdf=np.cumsum(conditional_mass,axis=1)-0.5*conditional_mass
+        row_cutoffs=cutoffs[offset:offset+len(sub)]
+        j=np.clip(np.searchsorted(GRID,row_cutoffs,side='right')-1,0,len(GRID)-2)
+        t=(row_cutoffs-GRID[j])/(GRID[j+1]-GRID[j])
+        below=(1-t)*per_draw_cdf[np.arange(len(sub)),j]+t*per_draw_cdf[np.arange(len(sub)),j+1]
+        below=np.where(row_cutoffs<=GRID[0],0,np.where(row_cutoffs>=GRID[-1],1,below))
+        log_evidence_total=np.logaddexp(log_evidence_total,logsumexp(per_draw_log_evidence))
+        log_tail_evidence_total=np.logaddexp(log_tail_evidence_total,logsumexp(per_draw_log_evidence+np.log(np.clip(below,1e-300,1))))
         log_grid=np.logaddexp(log_grid,logsumexp(lp,axis=0))
     # cell mass is common-width grid; normalization removes constants
     probs=np.exp(log_grid-logsumexp(log_grid))
     cdf=np.cumsum(probs)-0.5*probs  # midpoint integration reduces grid-cell bias
     def quantile(q):return float(np.interp(q,cdf,GRID))
     prob_low = float(np.interp(threshold,GRID,cdf,left=0,right=1))
+    p_population_tail = float(np.clip(np.exp(log_tail_evidence_total-log_evidence_total),0,1))
+    cutoff_median=float(np.median(cutoffs))
+    cutoff_low,cutoff_high=np.quantile(cutoffs,[.025,.975]).tolist()
     dx=float(GRID[1]-GRID[0])
     density=probs/dx
     return {
@@ -161,9 +192,17 @@ def estimate(age,gender,cfmq,cfmt,ffmt_correct,ffmt_familiar,cfpt_accuracy, thre
                'cfpt_accuracy':float(units*2/3),'cfpt_units':units,'threshold':threshold},
       'estimate':{'median':quantile(.5),'mean':float(np.dot(probs,GRID)),
                   'ci_lower':quantile(.025),'ci_upper':quantile(.975),
-                  'probability_at_or_below_threshold':prob_low},
+                  'probability_bottom_2_5':p_population_tail,
+                  'probability_at_or_below_threshold':prob_low,
+                  'population_cutoff_median':cutoff_median,
+                  'population_cutoff_ci_lower':float(cutoff_low),
+                  'population_cutoff_ci_upper':float(cutoff_high),
+                  'population_reference_n':2076,
+                  'research_90pct_flag':bool(p_population_tail>=.90)},
       'density':{'theta':GRID.tolist(), 'value':density.tolist()},
-      'warnings':['Not independently validated for new participants.','Scores are based on specific versions and exact scoring keys.',
-                  'Threshold is fixed on the model latent scale, not automatically the population 2.5th percentile.',
+      'warnings':['Not independently validated for new participants; not a clinical diagnosis.',
+                  'Bottom-2.5% probability uses each posterior draw’s pooled age/gender population cutoff (N=2076 sample composition), not a nationally representative or age-specific norm.',
+                  'The population-cutoff draws must be kept aligned with the same fitted 6000 posterior parameter draws.',
+                  'A fixed custom threshold is reported separately.',
                   'Age/gender effects are associations; measurement invariance has not been established.']
     }

@@ -1,45 +1,44 @@
-# Face Ability Research Tool — GitHub Pages edition (v1)
+# Face Ability Research Tool — population-percentile update (v2)
 
-This is the **same Bayesian measurement engine as the local Python v3 app**, adapted to run in a browser using Pyodide (WebAssembly). The site is static and can be hosted *entirely* on GitHub Pages. It does not use a Python server or transmit assessment inputs to any backend.
+This is an **update to the existing GitHub Pages site**, not a new model fit. It implements the Part 1 principle of estimating the probability of being below the **uncertain population 2.5th percentile**, while retaining the optional fixed-threshold result separately.
 
-## Publish on GitHub (account `jjtree2001`)
+## Files to update in the existing GitHub repository
 
-1. On GitHub, create a **public** repository named `face-ability-research-tool` (or another name).
-2. Upload the **contents of this folder** to the repository's default branch, preserving `index.html`, `worker.js`, `app/model.py` and `data/part2_posterior_6000.csv`.
-3. In **Settings → Pages → Build and deployment**, choose **Deploy from a branch**, select `main` and **/(root)**, then **Save**.
-4. Open `https://jjtree2001.github.io/face-ability-research-tool/` (change the path if you picked another repo name). GitHub provides the actual live address once published.
+The public repository currently hosts this website inside the folder `Face_Ability_GitHub_Pages_v1/`.
 
-This package has not been uploaded to your account automatically. GitHub repository creation and enabling Pages require your action. After the repository exists and the GitHub integration has permission, it may be possible to upload updates through the GitHub connector.
+1. Replace `Face_Ability_GitHub_Pages_v1/index.html` with **this ZIP's** `index.html`.
+2. Replace `Face_Ability_GitHub_Pages_v1/worker.js` with **this ZIP's** `worker.js`.
+3. Replace `Face_Ability_GitHub_Pages_v1/app/model.py` with **this ZIP's** `app/model.py`.
+4. Add **this ZIP's** `data/part3_bottom_2_5_cutoff_draws.csv` to `Face_Ability_GitHub_Pages_v1/data/`.
 
-## Age range
+**Keep** your existing `Face_Ability_GitHub_Pages_v1/data/part2_posterior_all_ages.csv` unchanged. It is required for the full-age model and is **not duplicated in this small update ZIP**.
 
-The included posterior export supports **ages 25–35**. To serve the full fitted model **ages 6–100**, first run the original Mac app's R posterior-export helper (no model refit), generating `part2_posterior_all_ages.csv`. Copy that file into this site's **`data/`** folder and publish it to GitHub along with the site. On loading, the app detects this file and enables ages 6–100. It does not and must not infer unsupported age values.
+Use GitHub's file Edit/Upload interface to make the four changes; commit them to `main`. If GitHub briefly shows a missing-file error after an incomplete upload, finish all four files and reload the page. In an ideal update these would be committed together.
 
-**Note:** If you haven't copied `part2_posterior_all_ages.csv`, the public site will correctly remain limited to 25–35. This distinction cannot be bypassed by changing the browser form.
+The working address remains:
+https://jjtree2001.github.io/face-ability-research-tool/Face_Ability_GitHub_Pages_v1/
 
-## Running / testing locally
+If publishing from a different folder, preserve the same relative paths.
 
-Because modern browsers restrict `file://` workers and network fetches, do **not** double-click `index.html`. In a terminal, run `python3 -m http.server 8001` from this folder and open `http://127.0.0.1:8001`. Alternatively, on a Mac double-click `preview-on-mac.command` and visit `http://127.0.0.1:8123/`. An internet connection is required to load the Pyodide runtime and scientific Python libraries, including on first visit. On first load, initialisation can take a while, and a slower browser may take longer for full posterior mode.
+## What changes
 
-## What happens to participant data?
+The headline result is now `P(latent ability < pooled 2.5th-percentile threshold | data)`. For each of 6,000 *aligned* model parameter draws, the reference cutoff was computed from the skew-normal latent distribution pooled over the observed age/gender composition (N=2076); the same draw's threshold is compared with the individual's ability conditional on the four observed scores. Both the individual's uncertainty and the population threshold's uncertainty are integrated; new-person likelihood weighting of the parameter draws is preserved.
 
-Data entry and posterior calculations happen **locally in each visitor's browser**. The site makes ordinary GET requests for the fixed model code and posterior data and loads Pyodide runtime files from a version-pinned public CDN. It does **not** send entered test scores to a server, nor does it store entered scores between visits. Visitors can explicitly download their results. The site host/CDN may receive visitors' IP addresses and other normal web request metadata.
+The median reference percentile is −2.598, with 95% posterior interval [−2.748, −2.445]. This **is not age-normed or nationally representative**, and the test versions/measurement model are unchanged. The original fixed threshold, such as −1.7, remains visible as a separate optional result. The graph shows the median population cutoff as a visual guide; its shaded area is not the same quantity as the headline probability because the latter integrates threshold uncertainty.
 
-**Check the full-age posterior CSV before publishing:** it should contain model parameter draws only, not participant-level information or identifiers. The included fallback CSV contains parameter draws only.
+The percentile file contains **6,000 ordered cutoff draws**, computed by the earlier `Part3_Uncertain_Population_Threshold_Check` using the exact full-age posterior on GitHub. Do not sort, shuffle, or change the ordering of either CSV without regenerating them together.
 
-## Scientific cautions
+## Expected four-case results in full (6,000-draw) mode
 
-- Research prototype only; not independently validated for individual prediction or clinical DP diagnosis.
-- Enter only the precise test versions/scoring used in model fitting.
-- A selected fixed threshold of −1.7 **is not the population 2.5th-percentile threshold**; calibration is outstanding.
-- The model includes ages/recorded gender; age extrema sparsely represented; binary gender coding; measurement invariance not demonstrated.
-- Check cross-browser numeric agreement against the local Python implementation before using in a study.
-- Site code and model parameter draws are openly downloadable when published.
+| Participant | Expected P(bottom 2.5%) |
+|---|---:|
+| 978136, age 22 | 99.36% |
+| 963858, age 55 | 99.26% |
+| 952671, age 55 | 96.04% |
+| 966211, age 28 | 87.87% |
 
-## Contents
+These are an **in-sample consistency check**, not independent validation. Site deployment should be tested against these cases after updating.
 
-- `index.html` — same responsive site with explanatory four-test and −2 SD sections.
-- `worker.js` — Pyodide bootstrap and in-browser calculation worker.
-- `app/model.py` — original four-test Bayesian posterior inference engine, unmodified.
-- `data/part2_posterior_6000.csv` — model parameter draws, ages 25–35.
-- `.nojekyll` — ensures GitHub Pages serves files without Jekyll processing.
+## Requirements and limitations
+
+The browser needs an internet connection to download the Pyodide runtime, the same 6,000 full-age posterior draws, and the cutoff file. Scores remain within the visitor's browser. Research use only; no clinical diagnosis; uncertainty and sampling limitations of the model still apply. Updating the source code on GitHub publishes it publicly, so inspect changes before committing.

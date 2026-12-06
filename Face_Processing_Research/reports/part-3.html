@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="Part 3: the Face Ability Research Tool, a browser-based application of the Bayesian four-test model for general face-processing ability." name="description"/>
+<title>Part 3 — From fitted model to individual assessment | Face Ability Research Tool</title>
+<style>
+:root{--ink:#172b3a;--muted:#536878;--line:#dce4ea;--paper:#fff;--accent:#31526b;--soft:#f4f7f9;--warm:#faf8f4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#fbfcfd;color:var(--ink)}
+a{color:#245b7c}a:hover{text-decoration-thickness:2px}.topline{height:5px;background:#344f65}.page{max-width:1040px;margin:0 auto;padding:46px 42px 80px;background:white;box-shadow:0 7px 35px #2440520a}header{padding-bottom:25px;border-bottom:1px solid var(--line)}
+h1,h2,h3{color:#182e40;letter-spacing:-.025em;line-height:1.25}h1{font-size:clamp(30px,4vw,45px);font-weight:700;max-width:920px;margin:9px 0 14px}h2{font-size:26px;margin:56px 0 15px;padding-top:8px;border-top:1px solid #e2e7ed}h3{font-size:19px;margin:29px 0 9px}p{margin:12px 0 15px}.eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:#54748b}.dek{font-size:19px;color:#486173;max-width:890px;line-height:1.55}.meta{font-size:13px;color:#6c7b87;margin-top:14px}.lead{font-size:18px;color:#304a5b;line-height:1.63}.summary{margin:24px 0 27px;padding:16px 0;border-block:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.summary strong{display:block;font-size:25px;color:#274a62;font-variant-numeric:tabular-nums}.summary span{display:block;color:#667685;font-size:12px;line-height:1.4}
+nav{display:flex;flex-wrap:wrap;gap:6px 15px;margin-top:20px;font-size:13px;color:#6c7b89}nav a{color:#3b607a;text-decoration:none;border-bottom:1px solid #d1dce5}nav a:hover{border-color:#3b607a}
+.figure{margin:22px 0 27px;background:#fff;border:1px solid #e1e8ec;border-radius:11px;padding:15px 18px 12px}.figure img{display:block;width:100%;height:auto;max-width:100%;margin:0 auto}.figure figcaption{font-size:12.6px;line-height:1.5;color:#5c6e7c;margin-top:11px}figure.small{max-width:770px;margin-left:auto;margin-right:auto}.factor{width:100%;height:auto;display:block;color:#244355;font-size:15px; font-family:Arial,system-ui,sans-serif}
+.table-wrap{overflow-x:auto;margin:19px 0 26px;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.42}th{text-align:left;font-weight:700;color:#294153;background:#f1f5f7}th,td{padding:11px 12px;border-bottom:1px solid #e7edf1;vertical-align:top}tbody tr:last-child td{border-bottom:0}td.num,th.num{text-align:right;white-space:nowrap}tfoot td{font-weight:700;background:#f8fafb}table.compact th,table.compact td{padding:9px 10px}.note{margin:18px 0 24px;border-left:3px solid #89a1b2;background:#f6f8f9;padding:14px 17px;font-size:14px;color:#344f62}.note p:last-child{margin-bottom:0}.emphasis{font-weight:700;color:#25475e}.inlineformula{font-family:ui-serif,Georgia,serif;font-style:italic}.pill{display:inline-block;border:1px solid #d1dce5;border-radius:12px;padding:2px 7px;font-size:11px;color:#52687b;background:#f8fafb;white-space:nowrap}details{border:1px solid var(--line);border-radius:9px;padding:10px 16px;margin:20px 0}details summary{cursor:pointer;font-weight:700;color:#2d5069}details p{font-size:14px}.mono{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:13px}.formula{font:17px ui-serif,Georgia,serif;text-align:center;margin:22px 0;padding:12px;background:#f8fafb;border:1px solid #eef1f3;border-radius:7px}.split{display:grid;grid-template-columns:1fr 1fr;gap:22px}.statcard{border-top:1px solid #d4dfe6;padding-top:14px}.statcard strong{display:block;font-size:31px;letter-spacing:-.03em;color:#28495e;font-weight:650}.statcard span{color:#5d7180;font-size:13px}.ref{font-size:13px;color:#657989}footer{border-top:1px solid var(--line);padding-top:18px;margin-top:70px;color:#617583;font-size:12px}sup{font-size:75%}
+@media(max-width:700px){.page{padding:24px 18px 65px}.summary{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}h2{font-size:23px}table{font-size:12.5px}th,td{padding:9px 8px}.figure{padding:8px}}@media print{body{background:#fff}.page{max-width:none;padding:0 8mm;box-shadow:none}.figure,table,.note,.summary{break-inside:avoid}h2,h3{break-after:avoid}nav{display:none}.topline{display:none}details{break-inside:avoid}a{text-decoration:none;color:inherit}}
+
+#figure-31h-stage2 img,#figure-31h-stage3 img{display:block;max-width:100%;width:100%;height:auto;margin:0 auto}#figure-31h-stage3 img{max-width:960px}#figure-31h-stage2 img{max-width:1000px}
+
+.part2-callout{border-left:3px solid #43677e;padding:13px 20px;margin:22px 0;background:#f5f8fa}
+.part2-callout p{margin:0}.muted{color:#637485}.step{margin:24px 0;padding-left:15px;border-left:2px solid #dce4ea}.step h3{margin:0 0 8px}.footnote{font-size:13px;color:#566c7b}.page-footer{border-top:1px solid #dce4ea;margin-top:50px;padding-top:15px;color:#647783;font-size:13px}
+@media(max-width:700px){.page{padding:26px 20px 50px}.summary{grid-template-columns:1fr}}
+
+/* Part 2 results extension */
+figure.figure img{max-height:540px;object-fit:contain;}p,td{overflow-wrap:break-word;}#simulation-results table td:first-child{max-width:540px}.figure{break-inside:avoid}@media print{section{break-before:auto}}
+
+/* Part 3 explanatory diagrams and worked outputs */
+.process{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:10px;margin:22px 0 7px}
+.process-box{border:1px solid #d7e2e8;border-radius:9px;background:#f8fafb;padding:14px 13px;min-width:0}
+.process-box strong{display:block;color:#25465d;font-size:14px;line-height:1.35;margin:0 0 7px}
+.process-box span{display:block;color:#617685;font-size:12px;line-height:1.5}
+.process-arrow{font-size:28px;color:#8da3b2;display:flex;align-items:center;justify-content:center}
+.fig-note{font-size:12.5px;color:#687d8b;line-height:1.5;margin:7px 0 20px}
+.resultcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 8px}
+.resultcard{padding:17px 14px;border:1px solid #dfe6ea;border-radius:9px;background:#f7f9fa}
+.resultcard.primary{background:#f0f7f5;border-color:#cfe3dc}
+.resultcard strong{display:block;color:#28495f;font-size:24px;font-weight:700;letter-spacing:-.04em;line-height:1.2;margin-top:5px;font-variant-numeric:tabular-nums}
+.resultcard.primary strong{color:#28665e}
+.resultcard small{display:block;color:#5b7080;font-size:12px;line-height:1.45}
+.rpt-kicker{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#647c8e;font-weight:700}
+.order{display:grid;grid-template-columns:38px minmax(0,1fr);gap:14px;margin:18px 0}
+.order .n{width:32px;height:32px;border:1px solid #c9d6df;color:#34556d;background:#f4f7f9;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:750}
+.order h3{margin:0 0 3px;font-size:17px}.order p{margin:3px 0;font-size:15px}
+.paper-link{display:inline-block;margin:6px 0 5px;padding:8px 13px;border:1px solid #d2dfe7;border-radius:7px;color:#285d79;font-weight:650;text-decoration:none;font-size:14px}
+.paper-link:hover{background:#f4f8fa}
+.supp{color:#647989;font-size:12px;line-height:1.5}
+.callout-tight{border-left:3px solid #6d9a9c;padding:12px 16px;background:#f5f9f8;margin:18px 0;color:#344c57}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:820px){.resultcards{grid-template-columns:repeat(2,1fr)}.process{grid-template-columns:1fr}.process-arrow{transform:rotate(90deg)}.two{grid-template-columns:1fr}}
+@media(max-width:480px){.resultcards{grid-template-columns:1fr}.process{gap:0}}
+@media print{.process-box,.resultcard,.order,.callout-tight{break-inside:avoid}.process{grid-template-columns:1fr 20px 1fr 20px 1fr}.process-arrow{transform:none}}
+</style>
+<style id="research-hub-navigation">
+#research-hub-nav {box-sizing:border-box;position:relative;z-index:10;background:#163343;color:#f7fbfa;font:500 14px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; padding:13px 20px;}
+#research-hub-nav .hub-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+#research-hub-nav .hub-brand{font-weight:750;color:#fff;letter-spacing:.025em;white-space:nowrap;}
+#research-hub-nav .hub-links{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;}
+#research-hub-nav a{color:#d7e9ed;text-decoration:none;display:inline-block;padding:6px 9px;border-radius:4px;font-size:13px;}
+#research-hub-nav a:hover,#research-hub-nav a:focus-visible{background:#345969;color:#fff;outline:2px solid #a4d8cb;outline-offset:2px;}
+#research-hub-nav a[aria-current="page"]{background:#d6eae4;color:#163343;font-weight:700;}
+#research-hub-next{max-width:1120px;margin:28px auto 40px;padding:20px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;border-top:1px solid #b9c9cc;font:600 14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+#research-hub-next a{color:#17665f;text-decoration:none;padding:10px 12px;border:1px solid #a9c8c0;border-radius:5px;}#research-hub-next a:hover{background:#dcece7;}
+@media print{#research-hub-nav,#research-hub-next{display:none!important;}}
+</style>
+</head>
+<body>
+<div aria-label="Research project navigation" id="research-hub-nav" role="navigation"><div class="hub-inner"><a class="hub-brand" href="../index.html">FACE PROCESSING / RESEARCH</a><div class="hub-links"><a href="../index.html">Home</a><a href="../reports/part-1.html">1 · Measurement</a><a href="../reports/part-2.html">2 · Demographics</a><a aria-current="page" href="../reports/part-3.html">3 · Assessment method</a><a href="../assessment/index.html">4 · Face Ability Tool</a></div></div></div>
+<div class="topline"></div>
+<main class="page">
+<header>
+<div class="eyebrow">Face-processing ability · Research report · Part 3</div>
+<h1>From fitted model to individual assessment: the Face Ability Research Tool</h1>
+<p class="dek">A browser-based research application for combining four observed face-processing scores into an individual ability estimate and the probability of belonging to the lowest 2.5% under different reference populations.</p>
+<div class="meta">Working research report · PLATEAU_70 · Part 2 age-dependent model · 6 December 2026 · Research-review version</div>
+<div aria-label="Study and tool summary" class="summary"><div><strong>4 tests</strong><span>Combined into one uncertainty-aware latent ability estimate</span></div><div><strong>6–100</strong><span>Whole-year ages in the fitted model</span></div><div><strong>3 references</strong><span>Overall, same age, same age and recorded gender</span></div></div>
+<p class="lead">Parts 1 and 2 developed a way of estimating general face-processing ability from four tests. Here we make the fitted PLATEAU_70 model available as a browser-based research tool. It estimates individual ability and the probability of belonging to the lowest 2.5% under three reference definitions. Initial numerical checks have been completed; full-mode, browser and independent validation remain outstanding.</p>
+<a class="paper-link" href="../assessment/index.html">Open the PLATEAU_70 research-review calculator →</a><p style="font-size:0.88em">Use hypothetical scores when exploring the calculator. It is not intended for diagnosis.</p>
+<nav aria-label="Contents">
+<a href="#purpose">Purpose</a><a href="#inputs">Required inputs</a><a href="#model">How the model works</a><a href="#classification">Probability of impairment</a><a href="#website">Website implementation</a><a href="#example">Worked example</a><a href="#checks">Consistency checks</a><a href="#limits">Limitations and next steps</a>
+</nav>
+</header>
+<section id="purpose"><h2>1. Why develop a researcher-facing website?</h2>
+<p>Part 1 explained how four imperfect tests can be combined to estimate general face-processing ability and the uncertainty about an individual’s ability. Part 2 showed how we can also account for age and recorded gender.</p>
+<p>The final Part 2 model (PLATEAU_70) is based on 2,076 participants aged 6–100. It allows average ability and the spread of ability to vary with age. Because older ages are sparsely represented, the spread is held constant from age 70 onwards, although average ability may continue to change.</p>
+<p>A researcher enters the four test scores, age and recorded gender. The tool estimates the individual’s ability and asks how confidently we can place that ability within the lowest 2.5% of each reference distribution.</p>
+<div class="part2-callout"><p><strong>What is different about this tool?</strong> It does not add test scores together or convert scores using a lookup table. It combines the evidence using the fitted Bayesian model, taking account of uncertainty in the measurement and demographic relationships.</p></div></section>
+<section id="inputs">
+<h2>2. What information must the researcher enter?</h2>
+<p>The website requires exact compatibility with the measures used to build the model. Researchers must already have administered and scored the tests; the website does not administer the face-recognition tasks itself.</p>
+<div class="table-wrap"><table class="compact">
+<thead><tr><th>Measure</th><th>What is entered</th><th>Why the details matter</th></tr></thead><tbody>
+<tr><td><strong>CFMQ</strong><br/>Face memory questionnaire</td><td>Complete, correctly keyed <strong>18-item total</strong>, 18–90</td><td>Self-reported everyday face-recognition ability; higher totals indicate better reported ability on this scoring.</td></tr>
+<tr><td><strong>CFMT III</strong><br/>Unfamiliar-face memory</td><td>Number correct, <strong>0–72</strong></td><td>Objective memory for unfamiliar faces; the fitted likelihood includes a chance-performance component.</td></tr>
+<tr><td><strong>FFMT-A</strong><br/>Famous-face memory</td><td><strong>Number correctly identified</strong> and <strong>number familiar</strong>, each based on Version A’s 40 faces</td><td>Only faces the participant reports knowing contribute to the identification denominator. The count familiar is also a predictor; equal percentages based on different denominators provide different evidence.</td></tr>
+<tr><td><strong>CFPT</strong><br/>Face perception</td><td>Reconstructed upright-trial <strong>accuracy out of 48</strong>, in increments of ⅔</td><td>Perceptual sorting performance. The calculator accepts scores from 4⅔ to 48 on the fitted ⅔-point grid, not the entire theoretical 0–48 range.</td></tr>
+</tbody></table></div>
+<p>The researcher also enters age in whole years (6–100) and selects one of the two gender categories recorded in the source dataset (Female or Male). These are the categories available to the model, not an exhaustive representation of gender. Secondary threshold options are explained in Section 4.</p>
+<p>Use the specific test versions and scoring rules from Parts 1 and 2. On FFMT, only familiar faces enter the denominator, and at least one must be familiar. On CFPT, enter the reconstructed upright-trial accuracy score rather than a raw error count. The theoretical score range is 0–48, but the fitted calculator accepts only scores from 4⅔ to 48 in steps of ⅔, reflecting its retained scoring support after quality-control exclusions.</p>
+<h3>Why not simply use conventional observed-score cutoffs?</h3>
+<p>As discussed in <a href="part-1.html#cutoffs">Part 1</a>, conventional observed-score cutoffs are sample-dependent and do not account directly for uncertainty in underlying ability. For comparison, the calculator displays the descriptive −2 SD cutoffs from the Part 1 sample: CFMQ 46.47; CFMT III 38.96; FFMT-A conditional accuracy 28.1%; CFPT accuracy 20.72. These are not universal or age-adjusted norms.</p>
+<p>Rather than treating these separate cutoffs as decisive, the calculator combines the evidence to estimate underlying ability.</p>
+</section>
+<section id="model"><h2>3. How does the website use our fitted model?</h2>
+<p>The calculator uses the fitted PLATEAU_70 model from Part 2. It retains the four-test measurement model from Part 1, including the two additional pair effects. The calculator accounts for these effects rather than assuming they are zero.</p>
+<p>The statistical specification is described in <a href="part-1.html#model">Part 1, Section 5</a> and <a href="part-2.html#approach">Part 2, Section 4</a>. In particular, FFMT accuracy is based on the number of familiar celebrities and allows expected accuracy to vary with that number.</p>
+<p>Age and recorded gender help establish the distribution of plausible ability values before we consider a person’s test scores. The estimated spread of ability is narrower at some ages than others (see Part 2, Section 5). This can affect the interpretation of the same four test scores at different ages.</p>
+<div class="process"><div class="process-box"><strong>New assessment</strong><p>Four compatible test scores, familiarity, age and gender</p></div><div class="process-arrow">→</div><div class="process-box"><strong>Fitted Bayesian model</strong><p>Fitted model: test-score probabilities and the age-related ability distribution</p></div><div class="process-arrow">→</div><div class="process-box"><strong>Individual result</strong><p>Estimated ability, uncertainty and three reference probabilities</p></div></div>
+<p class="ref">Figure 1. The calculator uses the completed model fit; visiting the website does not fit a new model.</p>
+<h3>What happens when someone presses “Estimate ability”?</h3>
+<p><strong>First, load the fitted model.</strong> The browser loads the exported parameter draws and the information needed to calculate the reference distributions. Full mode uses 6,000 of the 24,000 retained draws (1,500 per chain); Fast mode uses 800 (200 per chain).</p>
+<p><strong>Second, combine the evidence.</strong> For each draw, the model starts with the plausible range of abilities for the person’s age and recorded gender. It then asks how likely their four observed test scores would be at different ability levels, allowing for the pair-specific effects. Draws of the fitted model that predict the new test profile better receive more weight. This updates our estimate in light of the individual’s scores.</p>
+<p><strong>Third, summarise the result.</strong> The calculator reports the mean and median ability, a 95% credible interval and three probabilities of falling within the lowest 2.5%. The person has one posterior ability distribution: changing the reference changes the comparison, not that distribution.</p>
+<p>Two people with identical observed scores may therefore have different posterior ability distributions if their age or recorded gender differs. This reflects the model's estimated demographic associations and uncertainty, rather than a separate score correction.</p></section>
+<section id="classification"><h2>4. What do the impairment probabilities mean?</h2>
+<p>We use the classification approach developed in Part 1 and extended in <a href="part-2.html#reference">Part 2, Section 11</a>. We ask how likely it is that the person’s underlying ability falls within the lowest 2.5% of the chosen reference distribution, accounting for uncertainty in both ability and the cutoff.</p>
+<div class="table-wrap"><table><thead><tr><th>Reference population</th><th>Question answered</th><th>How constructed</th></tr></thead><tbody>
+<tr><td>Overall</td><td>How low is the person's ability compared with the combined modelling population?</td><td>Combines ages and recorded genders according to the observed joint demographic composition of the 2,076-person sample.</td></tr>
+<tr><td>Same age</td><td>How low is their ability compared with others of the same age?</td><td>Uses the fitted distributions for both gender groups at that age, with fixed sample-wide gender proportions (36.37% male).</td></tr>
+<tr><td>Same age and recorded gender</td><td>How low is their ability compared with others of the same age and recorded gender?</td><td>Uses the fitted mean, spread and skewness for that particular demographic group.</td></tr></tbody></table></div>
+<p>For each reference, the threshold is the 2.5th percentile of the appropriate distribution. Where different groups are combined, we calculate the percentile of the combined distribution; averaging separate group percentiles would not generally give the correct cutoff.</p>
+<p>Using the full 24,000 draws in Part 2, the overall cutoff has a posterior median of −2.192 (95% credible interval −2.355 to −2.039). The website uses a subset of these draws, so its corresponding reference summaries can differ slightly.</p>
+<p>For each reference, the research classification rule is met only if the probability is at least 90%. We report all three probabilities so that the reader can see whether the conclusion depends on the reference chosen.</p>
+<p>As in Part 2, the tool additionally provides the probability of falling below each reference population's mean minus 1.7 standard deviations. An optional fixed threshold such as −1.7 is separate: the same numerical cutoff is not generally equivalent to a reference-specific mean minus 1.7 SD or the lowest 2.5%.</p>
+<div class="part2-callout"><p><strong>Interpretation.</strong> These reference distributions use our modelling sample, not nationally representative norms. The probability criterion is a research classification rule, not a diagnosis of developmental prosopagnosia (DP).</p></div></section>
+<section id="website"><h2>5. How does the website work in the browser?</h2>
+<p>The tool runs in the browser. HTML and JavaScript provide the interface, and Python performs the numerical calculations using Pyodide and the NumPy, pandas and SciPy libraries. No new model fit is needed when a researcher enters scores.</p>
+<div class="table-wrap"><table><thead><tr><th>Component</th><th>Role</th></tr></thead><tbody>
+<tr><td>Website interface</td><td>Validates compatible scores, displays one posterior ability estimate and three reference probabilities, shows the chosen reference cutoff on the plot, and exports summary CSV and posterior JSON files.</td></tr>
+<tr><td>Calculation engine</td><td>Uses the age-specific latent prior with its fitted SD, retains the four test likelihoods and integrates the two pair-specific effects using 11-point Gauss–Hermite quadrature. Ability is integrated over a common numerical grid adapted to the age-specific distributions.</td></tr>
+<tr><td>PLATEAU_70 posterior export</td><td>Contains 6,000 joint population-parameter draws, chain and iteration identifiers, and matched overall reference cutoffs. No individual records are included.</td></tr>
+<tr><td>Age-basis and reference metadata files</td><td>Store the exact centred and scaled age-spline basis, capped scale basis, familiarity standardisation and reference gender proportions. These enable evaluation at whole ages 6–100 without re-estimating the model.</td></tr>
+<tr><td>Reference probabilities</td><td>Age-specific cutoffs are computed separately for each parameter draw, using the same definitions as Part 2. All probabilities use the same likelihood weights as the individual posterior.</td></tr>
+</tbody></table></div>
+<p>The graph shows the estimated ability distribution and the median cutoff for the selected reference. The shading illustrates the part of the distribution below that median; the actual reported probability also accounts for uncertainty in where the cutoff lies. The displayed cutoff and interval describe the fitted reference before the new scores are observed.</p>
+<p>Participant inputs are processed locally inside the browser. The site still requires internet access to download the public model files and scientific runtime; GitHub Pages and the runtime provider may log ordinary web requests. Researchers must follow their institution's data-governance requirements.</p>
+<p><strong>Validation status.</strong> Initial checks using the genuine PLATEAU_70 posterior export have passed in Python outside the browser. The full-mode and browser calculations still require verification. The calculator is intended for research review, not routine clinical assessment.</p></section>
+<section id="example"><h2>6. Worked example: interpreting an individual assessment</h2>
+<p>Consider a hypothetical participant aged 30 in the recorded female group, with CFMQ 70, CFMT III 52, FFMT-A 25 correct out of 35 familiar, and CFPT accuracy 36 out of 48. These scores are illustrative rather than an actual participant's record.</p>
+<p>Here is the estimated ability and its uncertainty, followed by the three reference comparisons.</p>
+<p><strong>Worked example (Fast mode, 800 posterior draws; Python outside the browser).</strong> The mean ability is −0.256 and the median is −0.265 (95% credible interval −1.275 to +0.799). The following probabilities compare this same estimate with the three references.</p><div class="table-wrap"><table><thead><tr><th>Reference</th><th>Probability of lowest 2.5%</th><th>Median cutoff</th><th>Meets 90% criterion?</th></tr></thead><tbody><tr><td>Overall</td><td>0.0074%</td><td>-2.199</td><td>No</td></tr><tr><td>Same age</td><td>0.0031%</td><td>-2.323</td><td>No</td></tr><tr><td>Same age and recorded gender</td><td>0.0043%</td><td>-2.290</td><td>No</td></tr></tbody></table></div><p>Under all three definitions, the probability of falling within the lowest 2.5% is very small. These results were obtained using the calculation engine outside the browser; they have not yet been confirmed in the browser or in Full mode.</p></section>
+<section id="checks"><h2>7. How do the results relate to Parts 1 and 2?</h2>
+<p>In Part 2, the same four participants met the overall 90% criterion as in Part 1. Three of the four meet the criterion using the age-only reference and all four meet it using the age-and-gender reference. This is why the calculator reports all three comparisons.</p>
+<div class="table-wrap"><table><thead><tr><th>Case</th><th>Age</th><th>Mean ability</th><th>Overall</th><th>Same age</th><th>Same age and recorded gender</th></tr></thead><tbody><tr><td>A</td><td>55</td><td>-3.171</td><td>96.30%</td><td>95.83%</td><td>95.70%</td></tr><tr><td>B</td><td>55</td><td>-3.495</td><td>99.38%</td><td>99.28%</td><td>99.25%</td></tr><tr><td>C</td><td>28</td><td>-2.940</td><td>92.36%</td><td>89.50%</td><td>90.40%</td></tr><tr><td>D</td><td>22</td><td>-3.499</td><td>99.40%</td><td>99.51%</td><td>99.48%</td></tr></tbody></table></div>
+<p class="ref">The table reproduces the training-sample classifications from Part 2; they are not results obtained by entering those participants’ scores into the website.</p>
+<p>A change of reference can matter for a person close to the 90% probability criterion even if it makes little difference to the total number classified.</p>
+<h3>What has been checked and what remains?</h3>
+<p>The website should be checked to ensure it uses the intended joint posterior draws and reference definitions. We also need to compare Fast and Full calculations, and check whether finer numerical integration changes results appreciably, particularly near the 90% threshold.</p>
+<p>Entering the scores of participants from our original sample is useful for detecting implementation problems, but is not independent validation. The website treats each profile as a new observation, using it to update the fitted parameter draws. Part 2 estimated those participants’ abilities jointly with the model; entering their scores again would effectively use some of their information twice. The website also uses fewer posterior draws. We should therefore not expect exact agreement between these two procedures.</p>
+<p>The export, age-specific ability distributions and reference cutoff calculations passed initial numerical checks. For the worked example, using a finer ability grid and a more precise integration rule changed the largest probability by only 0.000009 (0.0009 percentage points) and the mean ability by 0.000076 units. Three additional Fast-mode examples (ages 10, 28 and 85) returned finite results. These initial checks do not establish accuracy for every possible score profile. Full-mode, further precision checks and browser testing are outstanding.</p></section>
+<section id="limits"><h2>8. Interpretation, limitations and next steps</h2>
+<p>The calculator provides a practical way for researchers to explore the distinction between estimated ability and uncertainty about whether it falls below a particular threshold.</p>
+<ul><li><strong>Independent validation.</strong> The model was fitted to our research sample. We need new assessments to establish how accurate its estimates and probabilities are, and how stable its classifications are.</li><li><strong>Clinical diagnostic validity.</strong> Low estimated general ability and the ≥90% research rule are not equivalent to a diagnosis of developmental prosopagnosia.</li><li><strong>Representative norms.</strong> All three reference distributions depend on the fitted modelling sample. Same age and age-and-gender-adjusted comparisons are not necessarily representative age norms.</li><li><strong>Unequal sample sizes.</strong> Some ages, particularly older ages, are sparsely represented. The plateau constrains latent variability from age 70, not mean ability. It is not evidence that population variability genuinely stops changing at that age.</li><li><strong>Measurement across age and gender.</strong> We assume that the relationships between the tests and ability are the same across ages and recorded genders. We have not established this empirically.</li><li><strong>Test compatibility.</strong> The tool applies only to the versions and scoring rules described in Section 2.</li></ul>
+<h3>Practical next steps</h3><p>Complete the remaining numerical and browser checks, then evaluate accuracy and classification stability in genuinely independent assessments. Keep the model and calculator version documented so results can be reproduced.</p>
+<div class="part2-callout"><p><strong>Conclusion.</strong> The tool applies the measurement approach developed in Part 1 and the demographic extension developed in Part 2 to individual assessments. It makes both individual uncertainty and the choice of reference population explicit. Its research and clinical validity remain to be established. <a href="../assessment/index.html">Try the calculator with a hypothetical profile.</a></p></div></section>
+<section id="methods"><h2>Methods and reproducibility notes</h2><p>The calculation engine uses the PLATEAU_70 model described in Part 2. The export (54_EXPORT_PLATEAU_70_FOR_PART3.R) contains 6,000 matched global posterior draws, 1,500 per chain, from the 24,000 retained draws. It retains the fitted age functions, measurement parameters and reference information. The export checks model identity, draw alignment, the age-30 scale and the age-70 plateau, and the reference calculations.</p><p>Part 2 results quoted here use the full fitted posterior. The worked example uses the 800-draw Fast setting of the calculator.</p></section>
+<footer><p>Part 3 · PLATEAU_70 research-review calculator.</p><p>Research interpretation only · Not an independently validated clinical instrument.</p></footer>
+</main>
+<div aria-label="Reading sequence" id="research-hub-next"><a href="../reports/part-2.html">← 2 · Demographics</a><a href="../assessment/index.html">Continue: 4 · Face Ability Tool →</a></div>
+</body>
+</html>

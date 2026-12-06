@@ -1,0 +1,2 @@
+"model","training_n","draws","chains","iterations_per_chain","age_min","age_max","familiar_mean","familiar_sd","age_only_male_weight"
+"PLATEAU_70",2076,6000,4,6000,6,100,32.9421965317919,8.31659869029,0.363680154142581

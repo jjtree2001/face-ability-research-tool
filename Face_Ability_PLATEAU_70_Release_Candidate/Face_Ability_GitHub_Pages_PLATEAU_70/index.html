@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Face Ability | Bayesian Research Tool</title>
+<style>
+:root{color-scheme:light;--bg:#f7f8f8;--paper:#fff;--ink:#1e2c37;--sub:#586a77;--navy:#223c53;--teal:#317f7d;--green:#e4f1ed;--line:#dae2e6;--soft:#f0f4f5;--amber:#805e29}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:#206e73} .wrap{width:min(1150px,calc(100% - 38px));margin:0 auto}
+.top{background:var(--paper);border-bottom:1px solid var(--line)}.top .wrap{height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wordmark{font-size:18px;font-weight:750;letter-spacing:-.5px;color:var(--navy)}.wordmark span{color:var(--teal)}.meta{color:var(--sub);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.hero{padding:38px 0 26px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+h1{font-size:clamp(27px,3.4vw,40px);letter-spacing:-1.3px;line-height:1.16;font-weight:750;max-width:840px;margin:0 0 13px;color:#1d3447}
+.hero p{max-width:815px;color:var(--sub);margin:0 0 16px;font-size:15px}
+.warning{border-left:3px solid #b48a4b;background:#fbf8f2;border-radius:0 7px 7px 0;color:#684f27;padding:10px 14px;max-width:875px;font-size:13px}
+.layout{display:grid;grid-template-columns:375px minmax(0,1fr);gap:23px;align-items:start;padding-bottom:30px}
+.panel{border:1px solid var(--line);border-radius:13px;background:var(--paper);box-shadow:0 4px 18px #152c3b05;overflow:hidden}
+.panel-head{padding:19px 21px 14px;border-bottom:1px solid var(--line)}h2{font-size:18px;letter-spacing:-.25px;margin:0 0 4px} .muted{font-size:12.5px;color:var(--sub);margin:0}
+.form-inner{padding:19px 21px 22px}.sectionlabel{text-transform:uppercase;letter-spacing:1.2px;font-size:10.5px;color:var(--teal);font-weight:800;margin:17px 0 10px}.sectionlabel:first-child{margin-top:0}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field.wide{grid-column:1/-1}
+label{font-size:12.5px;font-weight:680;color:#324657}.hint{font-size:11.5px;color:#758590;line-height:1.4}
+input,select{width:100%;background:#fff;border:1px solid #cbd7dd;border-radius:7px;padding:10px 10px;font:inherit;color:var(--ink);outline:none;min-height:41px}
+input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px #317f7d20}
+.actions{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:23px}.button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #c3d2d9;color:var(--navy);background:white;min-height:42px;border-radius:8px;padding:9px 15px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.button.primary{background:var(--navy);color:white;border-color:var(--navy)}.button:disabled{opacity:.5;cursor:wait}.button:hover:not(:disabled){filter:brightness(.97)}
+.info{border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:11px 12px;color:#536775;font-size:12px;margin-top:15px}
+.result{padding:21px 24px}.result-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.status{color:#648280;background:#edf6f3;border-radius:999px;padding:4px 9px;font-size:11px;white-space:nowrap}
+.placeholder{min-height:430px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:var(--sub);padding:20px}.placeholder .orb{background:var(--soft);width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:26px;margin-bottom:14px}.placeholder strong{color:var(--ink);font-size:16px;margin-bottom:4px}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 23px}.metric{background:var(--soft);border:1px solid #e5ebec;border-radius:9px;padding:15px}.metric .name{font-size:12px;color:var(--sub);margin-bottom:4px}.metric .value{font-size:28px;color:var(--navy);letter-spacing:-1px;line-height:1.18;font-weight:740}.metric .detail{color:var(--sub);font-size:11.5px;margin-top:5px}.metric.important{background:var(--green);border-color:#cde5db}.metric.important .value{color:#1b655a}
+.plot-wrap{border:1px solid var(--line);border-radius:10px;padding:13px 13px 6px;min-height:244px}.plot-title{font-size:13px;font-weight:700;margin:0 0 8px}.legend{font-size:11px;color:var(--sub);margin:0 0 3px}.swatch{display:inline-block;width:9px;height:9px;background:#4c8b8a;border-radius:2px;margin-right:5px}.swatch.low{background:#d8a361;margin-left:13px}
+.interpret{font-size:13px;color:#455c6b;margin-top:15px;line-height:1.6}.interpret strong{color:#274456}.report-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:19px}
+.below{padding-bottom:48px}.more-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.more{background:white;border:1px solid var(--line);border-radius:11px;padding:22px 25px}.more h3{font-size:16px;margin:0 0 12px}.more p,.more li{font-size:13px;color:var(--sub)}.more ul{padding-left:19px;margin:8px 0}.more li{margin:7px 0}footer{border-top:1px solid var(--line);padding:22px 0 38px;color:#7a8992;font-size:12px}footer .wrap{display:flex;justify-content:space-between;gap:15px}
+#error{margin-top:12px;color:#a23338;font-size:12.5px;background:#fff4f4;border:1px solid #f2caca;border-radius:6px;padding:10px;display:none}
+#busy{color:var(--sub);font-size:12px;margin-top:10px;display:none}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.more-grid{grid-template-columns:1fr}.panel{max-width:100%}}@media(max-width:470px){.wrap{width:calc(100% - 24px)}.hero{padding-top:25px}.fields{gap:10px}.result{padding:18px}.metric .value{font-size:24px}footer .wrap{flex-direction:column}}
+
+/* Research background: concise, source-grounded explanations of the input measures. */
+.context{padding:0 0 28px;scroll-margin-top:25px}
+.context-head{margin:0 0 15px;max-width:860px}.context-head h2{font-size:22px;letter-spacing:-.6px;margin:0 0 5px}.context-head p{margin:0;color:var(--sub);font-size:13.5px}
+.test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:19px}
+.test-card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:17px 19px}
+.test-card h3{font-size:15px;color:var(--navy);margin:0 0 6px}.test-card p{font-size:13px;color:var(--sub);margin:0 0 10px}.test-meta{font-size:12px;color:#4b606f;background:var(--soft);padding:6px 9px;border-radius:6px}
+.cutoff-panel{border:1px solid var(--line);border-radius:11px;background:var(--paper);padding:20px 23px}
+.cutoff-panel h3{font-size:17px;margin:0 0 9px;color:var(--navy)}.cutoff-panel p{font-size:13px;color:var(--sub);margin:9px 0;line-height:1.6}
+.table-scroll{max-width:100%;overflow-x:auto}.cutoff-table{border-collapse:collapse;width:100%;margin:13px 0 10px;font-size:13px;min-width:450px}
+.cutoff-table th{text-align:left;font-size:11.5px;color:var(--sub);font-weight:700;background:var(--soft)}.cutoff-table th,.cutoff-table td{padding:10px 11px;border-bottom:1px solid var(--line)}.cutoff-table th:last-child,.cutoff-table td:last-child{text-align:right;font-variant-numeric:tabular-nums}.cutoff-table td:last-child{font-weight:700;color:var(--navy)}
+.context-note{padding-left:12px;border-left:2px solid var(--teal);color:#4b606f!important}
+.hero-jump{font-size:12.5px!important;margin-top:12px!important}.hero-jump a{text-decoration:none;border-bottom:1px solid #8bb7b3}
+@media(max-width:700px){.test-grid{grid-template-columns:1fr}.context-head h2{font-size:20px}.cutoff-panel{padding:18px 16px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="wordmark">FACE<span>ABILITY</span> <span style="font-size:12px;font-weight:500;color:#8899a3">/ research</span></div><div class="meta">PLATEAU_70 · Part 3 research prototype</div></div></header>
+<main class="wrap">
+  <section class="hero"><div class="eyebrow">Individual ability estimation</div><h1>Beyond test-score cutoffs.</h1>
+  <p>A Bayesian research tool combining four established face-processing measures into an estimate of an individual's underlying ability. Explore the credible interval and the probability of belonging to the lowest 2.5% under three different reference populations.</p>
+  <div class="warning"><strong>Research prototype.</strong> <span id="age-statement">Checking the available model export…</span> Not validated for clinical diagnosis or independent participant assessment.</div>
+  <p class="hero-jump"><a href="#four-tests">About the four tests and conventional −2 SD cutoffs</a></p></section>
+  <section class="layout">
+    <div class="panel">
+      <div class="panel-head"><h2>Enter participant results</h2><p class="muted">Exact test versions and scoring are required.</p></div>
+      <div class="form-inner">
+       <form id="scoreform">
+        <div class="sectionlabel">Participant characteristics</div>
+        <div class="fields">
+        <div class="field"><label for="age">Age in years</label><input id="age" name="age" type="number" min="6" max="100" step="1" value="30" required><span class="hint" id="age-hint">Available ages: 6–100 years</span></div>
+        <div class="field"><label for="gender">Recorded gender</label><select id="gender" name="gender"><option>Female</option><option>Male</option></select><span class="hint">Original two-category model</span></div></div>
+        <div class="sectionlabel">Four tests</div>
+        <div class="fields">
+        <div class="field"><label for="cfmq">CFMQ · 18-item total</label><input id="cfmq" type="number" step="1" min="18" max="90" value="70" required><span class="hint">Range 18–90; reversed items already keyed</span></div>
+        <div class="field"><label for="cfmt">CFMT III · correct</label><input id="cfmt" type="number" step="1" min="0" max="72" value="52" required><span class="hint">Range 0–72</span></div>
+        <div class="field"><label for="ffmt_correct">FFMT-A · correctly identified</label><input id="ffmt_correct" type="number" step="1" min="0" max="40" value="25" required><span class="hint">Version A, 40 faces only</span></div>
+        <div class="field"><label for="ffmt_familiar">FFMT-A · faces familiar</label><input id="ffmt_familiar" type="number" step="1" min="1" max="40" value="35" required><span class="hint">Includes both correctly and incorrectly identified known faces</span></div>
+        <div class="field wide"><label for="cfpt">CFPT · accuracy score (out of 48)</label><input id="cfpt" type="number" step="any" min="4.666666" max="48" value="36" required><span class="hint">8 upright trials; enter the reconstructed 0–48 scale, on increments of ⅔ (e.g., 34.667, 36, 37.333).</span></div>
+        </div>
+        <div class="sectionlabel">Ability threshold</div>
+        <div class="fields"><div class="field"><label for="threshold">Optional fixed latent cutoff</label><input id="threshold" type="number" step="0.1" min="-8.9" max="4.9" value="-1.7" required><span class="hint">Separate from percentile and reference mean − 1.7 SD thresholds</span></div>
+        <div class="field"><label for="mode">Posterior precision</label><select id="mode"><option value="quick">Fast · 800 draws</option><option value="full" selected>Full · 6,000 draws</option></select><span class="hint">Both integrate score uncertainty</span></div></div>
+        <div class="actions"><button class="button primary" type="submit" id="calc" disabled>Estimate ability</button><button class="button" type="button" id="example">Reset example</button></div>
+        <div id="busy" role="status">Computing posterior distribution using the fitted four-test model…</div><div id="error" role="alert"></div>
+       </form>
+       <div class="info" id="engine-info" role="status">Loading PLATEAU_70 in your browser…</div><div class="info">The FFMT denominator is <strong>faces familiar</strong>, not all 40 faces. The model accounts for this denominator and familiarity as a predictor.</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="result" id="resultarea">
+        <div class="result-head"><h2>Individual assessment</h2><div class="status" id="status">Awaiting scores</div></div>
+        <div class="placeholder" id="placeholder"><div class="orb">⌁</div><strong>Your results appear here</strong><span>Enter a participant's four test scores and select “Estimate ability” to calculate a posterior distribution from our fitted model.</span></div>
+        <div id="results" style="display:none">
+         <div class="metric-grid"><div class="metric"><div class="name">Posterior median ability</div><div class="value" id="median">–</div><div class="detail">Ability units relative to age 30</div></div>
+         <div class="metric important"><div class="name" id="prob-label">Overall bottom-2.5% probability</div><div class="value" id="pbelow">–</div><div class="detail">Uncertainty in individual ability and the population threshold</div></div>
+         <div class="metric"><div class="name">95% credible interval</div><div class="value" style="font-size:21px" id="ci">–</div><div class="detail">Uncertainty in individual ability</div></div>
+         <div class="metric"><div class="name">Posterior mean</div><div class="value" id="mean">–</div><div class="detail">All available test evidence combined</div></div></div>
+         <div class="table-scroll"><table class="cutoff-table" aria-label="Reference-specific impairment probabilities"><thead><tr><th>Reference population</th><th>Bottom 2.5%</th><th>≥90% rule</th></tr></thead><tbody id="reference-results"></tbody></table></div>
+         <p class="muted">The three probabilities refer to the same individual ability estimate. Only the comparison population changes.</p>
+         <details style="margin-bottom:15px"><summary>Secondary comparisons: reference mean − 1.7 SD and fixed cutoff</summary><div id="secondary-results"></div></details>
+         <div class="field" style="margin:0 0 12px"><label for="plot-reference">Reference shown in graph</label><select id="plot-reference"><option value="overall">Overall population</option><option value="age_only">Same age</option><option value="age_gender">Same age and recorded gender</option></select></div>
+         <div class="plot-wrap"><div class="plot-title">Posterior distribution of latent ability</div><svg id="posteriorplot" role="img" aria-label="Posterior density for individual latent ability" viewBox="0 0 600 240" width="100%"></svg>
+         <p class="legend"><span class="swatch"></span> Posterior density <span class="swatch low"></span> Area below the median reference cutoff (illustrative, not the integrated probability)</p></div>
+         <p class="muted" id="plot-cutoff-summary"></p><div class="interpret" id="interpretation"></div>
+         <div class="report-actions"><button class="button" id="savecsv" type="button">Download summary CSV</button><button class="button" id="savejson" type="button">Download posterior JSON</button></div>
+         <p class="muted" style="margin-top:15px" id="model-info"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="context" id="four-tests" aria-labelledby="tests-title">
+    <div class="context-head"><div class="eyebrow">Background for researchers</div>
+      <h2 id="tests-title">What do the four tests measure?</h2>
+      <p>The four scores provide different kinds of evidence about face processing. All are coded here so that <strong>higher scores indicate better ability</strong>.</p>
+    </div>
+    <div class="test-grid">
+      <article class="test-card"><h3>CFMQ · Face memory questionnaire</h3>
+        <p>An 18-item self-report measure of perceived face-recognition ability in everyday life. It captures a participant's own experience rather than their accuracy on a laboratory recognition task.</p>
+        <div class="test-meta">Enter the correctly keyed total, <strong>18–90</strong>.</div>
+      </article>
+      <article class="test-card"><h3>CFMT III · Unfamiliar-face memory</h3>
+        <p>Tests the ability to learn and subsequently recognise unfamiliar faces. The model also accounts for the guessing component in its forced-choice responses.</p>
+        <div class="test-meta">Enter the number correct, <strong>0–72</strong>.</div>
+      </article>
+      <article class="test-card"><h3>FFMT-A · Famous-face memory</h3>
+        <p>Tests identification of famous people from their faces. Accuracy is calculated only among the celebrities the participant reports knowing; different participants therefore have different denominators.</p>
+        <div class="test-meta">Version A, <strong>40 faces</strong>: enter both <strong>correctly identified</strong> and <strong>familiar</strong>.</div>
+      </article>
+      <article class="test-card"><h3>CFPT · Face perception</h3>
+        <p>Tests the perceptual sorting of unfamiliar faces by resemblance to a target. Eight upright trials require ranking six faces; ranking errors are transformed into a higher-is-better accuracy score.</p>
+        <div class="test-meta">Enter transformed accuracy out of <strong>48</strong>, in increments of <strong>⅔</strong>.</div>
+      </article>
+    </div>
+    <article class="cutoff-panel" aria-labelledby="cutoff-title">
+      <h3 id="cutoff-title">The conventional −2 SD approach</h3>
+      <p>A common research approach to identifying possible developmental prosopagnosia (DP) is to look for scores <strong>at least two standard deviations below a reference mean</strong>, often on two tests rather than one, sometimes alongside reported everyday difficulties. The cutoff for each test is simply <strong>mean − 2 × standard deviation</strong>.</p>
+      <p>The figures below come from our <strong>Part 1 analysis sample (N = 2,099)</strong>. They illustrate how separate observed-score cutoffs would work for these four measures; <strong>they are not universal clinical or age-adjusted norms</strong>.</p>
+      <div class="table-scroll"><table class="cutoff-table">
+        <thead><tr><th scope="col">Measure</th><th scope="col">Observed mean</th><th scope="col">Observed SD</th><th scope="col">Mean − 2 SD</th></tr></thead>
+        <tbody>
+          <tr><td>CFMQ (18–90)</td><td>68.50</td><td>11.01</td><td>46.47</td></tr>
+          <tr><td>CFMT III (0–72)</td><td>53.70</td><td>7.37</td><td>38.96</td></tr>
+          <tr><td>FFMT-A (conditional accuracy)</td><td>73.1%</td><td>22.5%</td><td>28.1%</td></tr>
+          <tr><td>CFPT (0–48 accuracy)</td><td>32.79</td><td>6.04</td><td>20.72</td></tr>
+        </tbody>
+      </table></div>
+      <p style="font-size:11.5px;margin-top:2px">Cutoffs were calculated from the unrounded sample means and SDs; displayed values are rounded for readability.</p>
+      <p class="context-note"><strong>Why move beyond cutoffs?</strong> Scores just above and below a boundary can be very similar, tests are correlated, and an FFMT percentage based on only a few familiar faces is less informative than the same percentage based on many. A −2 SD score also need not mark exactly the lowest 2.5% on a skewed test.</p>
+      <p><strong>What this website does instead:</strong> it combines all four observed scores, along with age and recorded gender, to estimate a posterior distribution for general face-processing ability. The primary probabilities concern the lowest 2.5% of each modelled reference distribution, not the −2 SD cutoff on an individual observed test. The model accounts for age-dependent average ability and variability; variability is held constant from age 70 onwards.</p>
+    </article>
+  </section>
+  <section class="below"><div class="more-grid">
+    <article class="more"><h3>How to interpret the result</h3>
+    <p>The model treats the four observed test scores as imperfect indicators of a common latent ability. It accounts for their measurement characteristics, two pair-specific covariance components, the participant’s age and recorded gender, and uncertainty in the fitted model.</p>
+    <p>The overall reference uses the demographic composition of the 2,076-person modelling sample. The age-only reference combines genders at that age using the sample-wide gender proportions; the age-and-gender reference conditions on both. None is a nationally representative norm. A fixed threshold of −1.7 is distinct from the mean minus 1.7 SD of each reference distribution.</p></article>
+    <article class="more"><h3>Scope and limitations</h3><ul>
+      <li>Fitted on 2,076 participants with complete demographic records; the full browser calculation uses 6,000 joint posterior draws from PLATEAU_70.</li>
+      <li id="scope-line">Whole ages 6–100 are supported; predictions at sparsely sampled ages are especially uncertain. The age-70 plateau constrains spread, not mean ability.</li>
+      <li>Gender categories reproduce the original dataset coding; they are not a statement about gender identity or causality.</li>
+      <li>Assessment of new participants requires external validation, including measurement invariance and calibration checks. This is not a clinical DP diagnosis.</li>
+      <li>Calculations run in the browser; scores are not transmitted to an assessment server. GitHub Pages and the scientific runtime CDN may log ordinary web requests.</li>
+    </ul></article>
+  </div></section>
+</main>
+<footer><div class="wrap"><span>Face Ability · PLATEAU_70 · Research prototype</span><span>Four tests · one latent measurement model · explicit uncertainty</span></div></footer>
+<script>
+const el=id=>document.getElementById(id);
+let last=null;
+let ageMinimum=6,ageMaximum=100;
+let engineReady=false,engineFailed=false,pendingRequest=null,nextRequestId=0;
+const calcWorker=new Worker('./worker.js',{type:'module'});
+calcWorker.addEventListener('message',({data})=>{
+ if(data.type==='progress'){el('engine-info').textContent=data.message;return;}
+ if(data.type==='ready'){engineReady=true;ageMinimum=data.min_age;ageMaximum=data.max_age;el('age').min=ageMinimum;el('age').max=ageMaximum;el('age-hint').textContent=`Available ages: ${data.age_scope} (whole years)`;el('age-statement').textContent=`PLATEAU_70 supports whole ages ${data.age_scope}. Calculations run locally in your browser.`;el('engine-info').textContent=`PLATEAU_70 ready · ${data.draws.toLocaleString()} fitted draws · ages ${data.age_scope}`;el('calc').disabled=false;return;}
+ if(data.type==='error'&&!data.requestId){engineFailed=true;el('engine-info').textContent='Engine could not start: '+data.message;el('age-statement').textContent='Model unavailable; no estimate can be made.';return;}
+ if(pendingRequest&&pendingRequest.id===data.requestId){const job=pendingRequest;pendingRequest=null;if(data.type==='result')job.resolve(data.result);else job.reject(new Error(data.message||'Calculation failed'));}
+});
+calcWorker.addEventListener('error',ev=>{engineFailed=true;engineReady=false;el('engine-info').textContent='Browser engine error: '+ev.message;el('calc').disabled=true;if(pendingRequest){pendingRequest.reject(new Error(ev.message));pendingRequest=null;}});
+function runEstimate(payload){if(!engineReady||engineFailed)throw Error('Model is not ready.');if(pendingRequest)throw Error('A calculation is already running.');return new Promise((resolve,reject)=>{const id=++nextRequestId;pendingRequest={id,resolve,reject};calcWorker.postMessage({type:'estimate',requestId:id,payload});});}
+calcWorker.postMessage({type:'init'});
+const inputVals=()=>({age:Number(el('age').value),gender:el('gender').value,cfmq:Number(el('cfmq').value),cfmt:Number(el('cfmt').value),ffmt_correct:Number(el('ffmt_correct').value),ffmt_familiar:Number(el('ffmt_familiar').value),cfpt_accuracy:Number(el('cfpt').value),threshold:Number(el('threshold').value),mode:el('mode').value});
+const fmt=n=>Number(n).toFixed(2);
+function drawPlot(data){
+ const r=data.references[el('plot-reference').value];el('plot-cutoff-summary').textContent=`Reference cutoff: median ${fmt(r.cutoff_median)} (95% credible interval ${fmt(r.cutoff_lo95)} to ${fmt(r.cutoff_hi95)}). Shading illustrates the median cutoff; the table uses matched uncertain thresholds.`;
+
+ const svg=el('posteriorplot'),xs=data.density.theta,ys=data.density.value,cut=data.references[el('plot-reference').value].cutoff_median,lo=data.estimate.ci_lower,hi=data.estimate.ci_upper,med=data.estimate.median;
+ const W=600,H=240,L=34,R=15,T=14,B=35,xmin=Math.max(xs[0],Math.min(-5,lo-.5,cut-.5)),xmax=Math.min(xs.at(-1),Math.max(3.1,hi+.5,cut+.5)),ymax=Math.max(...ys)*1.18;
+ const xp=x=>L+(x-xmin)/(xmax-xmin)*(W-L-R),yp=y=>H-B-y/ymax*(H-T-B);
+ const points=xs.map((v,i)=>[v,ys[i]]).filter(p=>p[0]>=xmin&&p[0]<=xmax);
+ const area=points.map((p,i)=>(i?'L':'M')+xp(p[0]).toFixed(2)+' '+yp(p[1]).toFixed(2)).join(' ');
+ const curve=area;
+ const poly=`${area} L${xp(points.at(-1)[0])} ${yp(0)} L${xp(points[0][0])} ${yp(0)}Z`;
+ const low=points.filter(p=>p[0]<=cut);
+ // Add threshold point so shaded area reaches threshold precisely.
+ let shaded='';
+ if(cut>xmin){let pts=low.slice();for(let i=1;i<xs.length;i++){if(xs[i-1]<=cut&&xs[i]>=cut){const y=ys[i-1]+(ys[i]-ys[i-1])*(cut-xs[i-1])/(xs[i]-xs[i-1]);pts.push([cut,y]);break}}
+  pts=pts.filter(p=>p[0]>=xmin&&p[0]<=xmax);
+  if(pts.length){shaded=pts.map((p,i)=>(i?'L':'M')+xp(p[0]).toFixed(2)+' '+yp(p[1]).toFixed(2)).join(' ')+`L${xp(Math.min(cut,xmax))} ${yp(0)} L${xp(pts[0][0])} ${yp(0)}Z`;}}
+ const ticks=Array.from({length:Math.max(1,Math.floor(xmax)-Math.ceil(xmin)+1)},(_,i)=>i+Math.ceil(xmin)).filter(t=>(xmax-xmin<10)||(t%2===0));
+ svg.innerHTML=`<rect x="${xp(lo)}" y="${T}" width="${Math.max(0,xp(hi)-xp(lo))}" height="${H-T-B}" fill="#508b8b" opacity=".09" />`+
+ ticks.map(t=>`<line x1="${xp(t)}" y1="${T}" x2="${xp(t)}" y2="${yp(0)}" stroke="#e7eef0" stroke-width="1"/><text x="${xp(t)}" y="${H-15}" text-anchor="middle" font-size="12" fill="#627483">${t}</text>`).join('')+
+ `<path d="${poly}" fill="#96c0bd" opacity=".36"/><path d="${shaded}" fill="#dfa45e" opacity=".6"/><path d="${curve}" fill="none" stroke="#317f7d" stroke-width="2.6" stroke-linejoin="round" />`+
+ `<line x1="${xp(cut)}" y1="${T}" x2="${xp(cut)}" y2="${yp(0)}" stroke="#b98135" stroke-width="2" stroke-dasharray="5,5"/><text x="${Math.min(W-56,Math.max(60,xp(cut))) }" y="${T+12}" text-anchor="middle" font-size="11" fill="#976f34">Reference cutoff ${fmt(cut)}</text>`+
+ `<line x1="${xp(med)}" y1="${T+15}" x2="${xp(med)}" y2="${yp(0)}" stroke="#235762" opacity=".65" stroke-width="1.6" stroke-dasharray="2,4"/><line x1="${L}" x2="${W-R}" y1="${yp(0)}" y2="${yp(0)}" stroke="#aebec7"/>`;
+}
+function show(data){last=data;el('placeholder').style.display='none';el('results').style.display='block';el('status').textContent='Calculated · '+data.draws_used.toLocaleString()+' draws';
+ const e=data.estimate,thr=data.input.threshold;
+ el('median').textContent=fmt(e.median);el('mean').textContent=fmt(e.mean);el('ci').textContent=`${fmt(e.ci_lower)} to ${fmt(e.ci_upper)}`;
+ const labels={overall:'Overall population',age_only:'Same age',age_gender:'Same age and recorded gender'};
+ const pct=p=>(100*p).toFixed(2)+'%';
+ el('pbelow').textContent=pct(data.references.overall.probability);
+ el('reference-results').innerHTML=Object.entries(labels).map(([k,label])=>`<tr><td>${label}</td><td>${pct(data.references[k].probability)}</td><td>${data.references[k].flag_90?'Meets':'Does not meet'}</td></tr>`).join('');
+ el('secondary-results').innerHTML=Object.entries(labels).map(([k,label])=>`<p>${label}: ${pct(data.references[k+'_mean_minus_1_7SD'].probability)}</p>`).join('')+`<p>Fixed cutoff ${fmt(thr)}: ${pct(e.probability_at_or_below_threshold)}.</p>`;
+ el('interpretation').textContent='The probabilities compare the same posterior ability with different uncertain population thresholds. The ≥90% research rule is not a clinical diagnosis. '+data.warnings.join(' ');
+ el('plot-reference').value='overall';
+ el('model-info').textContent=`PLATEAU_70 · Fitted N=2,076 · ${data.draws_used.toLocaleString()} joint posterior draws · two pair-effects integrated · age ${data.input.age}, ${data.input.gender}.`;
+ drawPlot(data);
+}
+el('plot-reference').addEventListener('change',()=>{if(last)drawPlot(last)});
+function err(s){el('error').textContent=s;el('error').style.display='block'}
+function validate(o){const integers=['age','cfmq','cfmt','ffmt_correct','ffmt_familiar'];for(const k of integers)if(!Number.isInteger(o[k]))throw Error('Enter whole-number values for age and the first three scored tests.');if(o.ffmt_correct>o.ffmt_familiar)throw Error('FFMT correctly identified cannot exceed familiar faces.');if(o.age<ageMinimum||o.age>ageMaximum)throw Error(`The available age/gender posterior supports ages ${ageMinimum}–${ageMaximum} only.`);if(!Number.isFinite(o.cfpt_accuracy)||Math.abs(o.cfpt_accuracy-Math.round(o.cfpt_accuracy*1.5)/1.5)>.02)throw Error('CFPT score must lie on the 2/3-point accuracy grid.');}
+el('scoreform').addEventListener('submit',async ev=>{ev.preventDefault();el('error').style.display='none';const b=el('calc');try{const o=inputVals();validate(o);b.disabled=true;el('busy').style.display='block';const x=await runEstimate(o);show(x);}catch(e){err(e.message+' Open the hosted GitHub Pages version and check the connection.');}finally{b.disabled=!engineReady;el('busy').style.display='none';}});
+el('example').addEventListener('click',()=>{Object.entries({age:30,gender:'Female',cfmq:70,cfmt:52,ffmt_correct:25,ffmt_familiar:35,cfpt:36,threshold:-1.7,mode:'full'}).forEach(([k,v])=>el(k).value=v);el('error').style.display='none';});
+function download(filename,text,mime){const blob=new Blob([text],{type:mime});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),800);}
+el('savecsv').addEventListener('click',()=>{if(!last)return;const x=last.input,e=last.estimate;const o={...x,...e,model:last.model,draws_used:last.draws_used};download('face_ability_summary.csv',Object.keys(o).join(',')+'\n'+Object.values(o).map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')+'\n','text/csv');});
+el('savejson').addEventListener('click',()=>{if(last)download('face_ability_posterior.json',JSON.stringify(last,null,2),'application/json');});
+</script>
+</body></html>
